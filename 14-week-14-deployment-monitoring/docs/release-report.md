@@ -37,3 +37,11 @@ Akses browser menghambat pemeriksaan dashboard Firebase.
 1. Cocokkan laporan Crashlytics dengan versi dan nomor build. Cari announcement_opened dan nilai screen_name di DebugView.
 2. Siapkan build dengan nomor baru. Gunakan kunci unggah jika memakai Google Play Internal testing.
 3. Uji instalasi dan alur utama di HP Android fisik lewat pengujian privat. Catat masalah yang muncul sebelum meninjau keputusan rilis.
+
+## Penggunaan AI dan verifikasi saran
+
+| Konteks log yang sudah disaring | Saran AI dan cara verifikasi |
+| --- | --- |
+| System UI isn't responding (com.android.systemui) | AI menyarankan untuk memeriksa proses yang macet. Saya memakai ADB untuk melihat jendela aktif, menutup dialog System UI, lalu mengulang langkah sampai Pengumuman #42 tampil. |
+| Uji Crashlytics Pertemuan 14 dan report successfully enqueued | AI menyarankan untuk membuka ulang aplikasi dan melihat status laporan. Logcat menunjukkan laporan masuk antrean. Pencarian lewat API Crashlytics belum menemukan laporan uji. |
+| announcement_opened dengan screen_name=home | AI menyarankan untuk mencocokkan nama event dan parameternya dengan kode. Saya menekan **Buka Pengumuman #42** di Pixel 7 dan melihat nilai yang sama di Logcat. Pemeriksaan event di DebugView masih tertunda. |
