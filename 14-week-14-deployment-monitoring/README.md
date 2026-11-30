@@ -29,3 +29,20 @@ Demonstrasi ini terbatas pada pemasangan APK di satu emulator dan pengujian mand
 ![Beranda Campus Notify setelah masuk dengan akun contoh](screenshots/tugas_2_beranda.png)
 
 ![Detail Pengumuman #42 di emulator Pixel 7](screenshots/tugas_2_pengumuman.png)
+
+# Tugas 3 : Menambahkan Crashlytics dan Analytics
+
+1. Paket `firebase_crashlytics` dan `firebase_analytics` ditambahkan ke Campus Notify. Konfigurasi `com.example.campus_notify` diunduh dari proyek Firebase pertemuan 6 dan disimpan di `campus_notify/android/app/google-services.json`. Git mengabaikan berkas ini.
+2. Setelah Firebase aktif, [`main.dart`](campus_notify/lib/main.dart) memasang penangan galat Flutter dan galat asinkron untuk Crashlytics pada Android.
+3. Saat tombol **Buka Pengumuman #42** ditekan, [`home_page.dart`](campus_notify/lib/pages/home_page.dart) mencatat event `announcement_opened` dengan `screen_name` bernilai `home`. Parameter itu menandai halaman asal tombol. Event ini hanya mengirim nilai tetap tersebut.
+
+Build uji memakai `flutter build apk --debug --dart-define=CRASHLYTICS_TEST=true`. Opsi tersebut mencatat satu nonfatal dengan pesan `Uji Crashlytics Pertemuan 14` setiap kali aplikasi dibuka.
+
+Pengujian memakai Campus Notify `1.0.1+2` pada emulator HP Pixel 7.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Crashlytics | Logcat menampilkan pesan galat nonfatal uji. Setelah aplikasi dibuka ulang, SDK memasukkan laporan ke antrean pengiriman. |
+| Analytics | Logcat mencatat `announcement_opened` dengan `screen_name=home`. API Firebase mengonfirmasi bahwa aliran data Android terhubung ke Google Analytics. |
+
+Verifikasi Firebase Console terhambat akses browser. Bukti uji di atas berasal dari Logcat dan API Firebase.

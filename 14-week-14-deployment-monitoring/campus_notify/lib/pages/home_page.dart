@@ -1,3 +1,5 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -57,7 +59,19 @@ class HomePage extends ConsumerWidget {
                 child: ElevatedButton.icon(
                   icon: const Icon(Icons.announcement),
                   label: const Text('Buka Pengumuman #42'),
-                  onPressed: () => context.go('/announcement/42'),
+                  onPressed: () async {
+                    context.go('/announcement/42');
+                    if (Firebase.apps.isEmpty) return;
+
+                    try {
+                      await FirebaseAnalytics.instance.logEvent(
+                        name: 'announcement_opened',
+                        parameters: {'screen_name': 'home'},
+                      );
+                    } catch (_) {
+                      debugPrint('Event announcement_opened gagal dicatat.');
+                    }
+                  },
                 ),
               ),
               const SizedBox(height: 12),
