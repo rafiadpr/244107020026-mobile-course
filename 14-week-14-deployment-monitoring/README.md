@@ -11,3 +11,21 @@
 | Analisis dan tes Flutter | Bukti tangkapan layar disimpan di folder [`screenshots/`](screenshots/) setelah rangkaian tugas selesai |
 
 AAB disimpan di `campus_notify/build/app/outputs/bundle/release/app-release.aab`. Manifest Android mencatat `versionName` `1.0.1` dan `versionCode` `2`. Folder `build/` diabaikan oleh Git.
+
+# Tugas 2 : Mencoba instalasi dan pengujian internal
+
+1. Saya membuat APK rilis Campus Notify versi `1.0.1+2` dengan `flutter build apk --release --no-pub` dari proyek `campus_notify`.
+2. Saya memasang `app-release.apk` lewat ADB pada emulator HP Pixel 7 dengan Android 13 (API 33). Instalasi berhasil dan informasi paket menunjukkan versi `1.0.1` dengan nomor build `2`.
+
+| Langkah uji | Hasil yang diharapkan | Hasil uji |
+| --- | --- | --- |
+| Buka aplikasi setelah instalasi | Halaman masuk tampil | Halaman masuk tampil |
+| Tekan **Masuk** dengan akun contoh | Beranda tampil | Beranda tampil |
+| Pilih **Buka Pengumuman #42** | Detail pengumuman terbuka | Judul dan isi Pengumuman #42 tampil |
+| Pilih **Kembali ke Halaman Utama**, lalu tekan ikon keluar | Aplikasi kembali ke beranda, lalu ke halaman masuk | Kedua halaman tampil sesuai urutan |
+
+Demonstrasi ini terbatas pada pemasangan APK di satu emulator dan pengujian mandiri dengan akun contoh.
+
+![Beranda Campus Notify setelah masuk dengan akun contoh](screenshots/tugas_2_beranda.png)
+
+![Detail Pengumuman #42 di emulator Pixel 7](screenshots/tugas_2_pengumuman.png)
