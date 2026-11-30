@@ -46,3 +46,19 @@ Pengujian memakai Campus Notify 1.0.1+2 pada emulator HP Pixel 7.
 | Analytics | Logcat mencatat announcement_opened dengan screen_name=home. API Firebase mengonfirmasi bahwa aliran data Android terhubung ke Google Analytics. |
 
 Verifikasi Firebase Console terhambat akses browser. Bukti uji di atas berasal dari Logcat dan API Firebase.
+
+# Tugas dan refleksi
+
+## Refleksi
+
+1. Bukti apa yang diperlukan sebelum memperluas distribusi beta?
+
+Saya perlu tahu versi dan nomor build yang diuji, hasil analisis dan tes, serta hasil uji dari tester. Saya juga perlu melihat laporan Crashlytics dan event Analytics untuk build itu. Uji di emulator Pixel 7 menunjukkan alur utama berjalan. Saya masih perlu hasil uji dari HP fisik dan bukti bahwa telemetri sudah masuk ke Firebase.
+
+2. Bagaimana Anda memutuskan untuk menahan atau melanjutkan rilis?
+
+Saya menahan rilis jika tester gagal masuk, aplikasi sering tertutup sendiri, atau bukti uji masih kurang. Saya bisa melanjutkan rilis secara bertahap setelah alur utama berhasil di perangkat uji dan laporan Firebase sudah diperiksa. Untuk Campus Notify, saya masih menahan perluasan rilis karena uji baru dilakukan di satu emulator dan hasil di Firebase Console belum terverifikasi.
+
+3. Data apa yang tidak perlu dikirim ke layanan monitoring?
+
+Saya tidak perlu mengirim email, kata sandi, token, ID pengguna, URL privat, atau isi formulir. Untuk mengetahui apakah fitur pengumuman dipakai, saya cukup mencatat event announcement_opened dengan screen_name bernilai home.
