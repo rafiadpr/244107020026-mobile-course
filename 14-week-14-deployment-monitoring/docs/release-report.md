@@ -8,7 +8,10 @@
 | app-release.apk | dd57000 | APK untuk uji instalasi dan alur utama. |
 | app-debug.apk | cafd6d9 | APK versi 1.0.1+2 untuk uji Crashlytics dan Analytics. |
 
-Pemasangan dependensi dan pemeriksaan format Dart berhasil. Bukti flutter analyze dan flutter test menyusul di akhir rangkaian tugas. [README pertemuan 14](../README.md)
+Pemasangan dependensi dan pemeriksaan format Dart berhasil. [README pertemuan 14](../README.md)
+
+- `flutter analyze --fatal-infos` lulus [Screenshot hasil analisis](../screenshots/flutter_analyze.png)
+- `flutter test` lulus untuk semua 65 tes. [Screenshot hasil tes](../screenshots/flutter_test.png)
 
 ## Bukti instalasi dan hasil uji
 
