@@ -8,7 +8,8 @@
 | flutter pub get | Dependensi terpasang |
 | dart format --output=none --set-exit-if-changed . | Lulus, 40 berkas diperiksa tanpa perubahan |
 | flutter build appbundle --release | Berhasil membuat app-release.aab (51,1 MiB) |
-| Analisis dan tes Flutter | Bukti tangkapan layar disimpan di folder [screenshots/](screenshots/) setelah rangkaian tugas selesai |
+| flutter analyze --fatal-infos | Lulus [Screenshot hasil analisis](screenshots/flutter_analyze.png) |
+| flutter test | Semua 65 tes lulus [Screenshot hasil tes](screenshots/flutter_test.png) |
 
 AAB disimpan di campus_notify/build/app/outputs/bundle/release/app-release.aab. Manifest Android mencatat versionName 1.0.1 dan versionCode 2. Folder build/ diabaikan oleh Git.
 
