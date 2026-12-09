@@ -100,3 +100,12 @@ android:networkSecurityConfig="@xml/network_security_config"
 | Layar login | `FLAG_SECURE` aktif untuk mencegah screenshot pada halaman login. |
 
 Bukti pengujian disimpan pada bagian sebelumnya
+
+# Testing dan verifikasi keamanan
+
+| Pemeriksaan dari folder `campus_notify` | Hasil |
+| --- | --- |
+| `flutter test --no-pub --reporter expanded` | Semua 45 tes lulus. |
+| `flutter analyze --no-pub` | Tidak ada masalah yang dilaporkan. |
+
+Pengujian meliputi penghapusan token saat logout, pembaruan sesi setelah HTTP 401, penanganan error penyimpanan, dan tampilan status FCM tanpa tombol salin. Hasil pengujian penyimpanan pada emulator dan penolakan sertifikat yang tidak sesuai dicatat pada [security review](docs/security-review.md).

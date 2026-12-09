@@ -18,4 +18,4 @@
 
 [Klien Dio](../campus_notify/lib/data/api_client.dart) menangani galat baca dan hapus token dengan pesan tetap. Pembaruan sesi tetap dicoba sekali. Jika permintaan ulang gagal, permintaan awal yang menangani pembersihan sesi.
 
-[Tes regresi](../campus_notify/test/auth_layers_test.dart) memakai penyimpanan tiruan yang gagal membaca dan menghapus token. Tes memeriksa bahwa permintaan selesai dengan `DioException` dan hanya satu permintaan mencapai adapter. Eksekusi tes dijadwalkan pada tahap akhir.
+[Tes regresi](../campus_notify/test/auth_layers_test.dart) memakai penyimpanan tiruan yang gagal membaca dan menghapus token. Tes lulus pada Bagian 10. Permintaan selesai dengan `DioException` dan hanya satu permintaan mencapai adapter.
