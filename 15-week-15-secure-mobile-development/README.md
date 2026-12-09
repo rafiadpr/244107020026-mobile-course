@@ -33,3 +33,13 @@ Saya menyimpan session token di `FlutterSecureStorage` dan menghapus kedua sessi
 [Hasil verifikasi](docs/security-review.md#verifikasi-certificate-pinning)
 
 Saya membatasi koneksi API ke alamat HTTPS yang dikonfigurasi dan memasang CA uji utama serta cadangan di Dio. Uji lokal menerima kedua CA tersebut dan menolak sertifikat dari CA lain.
+
+# 5. Hardening build dan rantai pasok
+
+[Konfigurasi rilis Android](campus_notify/android/app/build.gradle.kts)
+
+[Hasil pemeriksaan rilis dan dependensi](docs/security-review.md#hardening-build-dan-rantai-pasok)
+
+[Audit dependensi di CI](../.github/workflows/week15-secret-scan.yml)
+
+Saya membuat APK dan AAB rilis dengan obfuscation serta menyimpan simbolnya di folder terpisah. Saya memeriksa manifest APK dan menambahkan audit `pubspec.lock` dengan OSV-Scanner ke CI.
