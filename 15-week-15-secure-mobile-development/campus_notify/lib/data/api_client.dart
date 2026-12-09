@@ -3,12 +3,34 @@ import 'package:dio/dio.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/data/datasources/token_store.dart';
 import 'api_config.dart';
+import 'api_tls_web.dart' if (dart.library.io) 'api_tls_io.dart';
 
-Dio buildApiClient(TokenStore store, AuthRepository auth) {
-  final dio = Dio(BaseOptions(baseUrl: readApiBaseUrl()));
+Dio buildApiClient(
+  TokenStore store,
+  AuthRepository auth, {
+  List<List<int>> certificates = const [],
+}) {
+  final baseUrl = readApiBaseUrl();
+  final origin = Uri.parse(baseUrl).origin;
+  final dio = Dio(BaseOptions(baseUrl: baseUrl));
+  configurePinnedTls(dio, certificates);
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
+        final uri = options.uri;
+        if (uri.scheme != 'https' ||
+            uri.host.isEmpty ||
+            uri.userInfo.isNotEmpty ||
+            uri.origin != origin) {
+          return handler.reject(
+            DioException(
+              requestOptions: options,
+              message:
+                  'Permintaan harus memakai alamat HTTPS API Campus Notify.',
+            ),
+          );
+        }
+        options.followRedirects = false;
         final access = await store.readAccess();
         if (access != null) {
           options.headers['Authorization'] = 'Bearer $access';

@@ -23,3 +23,13 @@ Saya menyimpan session token di `FlutterSecureStorage` dan menghapus kedua sessi
 [Pemindaian secrets di CI](../.github/workflows/week15-secret-scan.yml)
 
 `--dart-define=API_BASE_URL=...` memasukkan link HTTPS dari backend saat build. Git mengabaikan konfigurasi lokal dan keystore, lalu Gitleaks mengecek riwayat perubahan minggu 15 di CI
+
+# 4. Keamanan API dan certificate pinning
+
+[Konfigurasi Android](campus_notify/android/app/src/main/res/xml/network_security_config.xml)
+
+[Certificate pinning Dio](campus_notify/lib/data/api_tls_io.dart)
+
+[Hasil verifikasi](docs/security-review.md#verifikasi-certificate-pinning)
+
+Saya membatasi koneksi API ke alamat HTTPS yang dikonfigurasi dan memasang CA uji utama serta cadangan di Dio. Uji lokal menerima kedua CA tersebut dan menolak sertifikat dari CA lain.

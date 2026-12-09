@@ -46,7 +46,6 @@ class PushService {
   final Dio? dio;
   final FlutterSecureStorage _storage;
   final DateTime Function() _clock;
-  final bool allowMockFallback;
   StreamSubscription<RemoteMessage>? _foregroundSub;
   StreamSubscription<RemoteMessage>? _openedSub;
 
@@ -70,7 +69,6 @@ class PushService {
     this.dio,
     FlutterSecureStorage? storage,
     DateTime Function()? clock,
-    this.allowMockFallback = true,
   }) : _customMessaging = messaging,
        _local = localNotifications ?? FlutterLocalNotificationsPlugin(),
        _storage = storage ?? const FlutterSecureStorage(),
@@ -170,23 +168,19 @@ class PushService {
   Future<DeviceRegistrationModel> syncTokenToBackend(String token) async {
     // Storage errors are operational failures, not a successful mock POST.
     await _storage.write(key: 'fcm_device_token', value: token);
-    try {
-      if (dio != null) {
-        await dio!.post(
-          '/devices',
-          data: DeviceRegistrationModel(
-            token: token,
-            isSynced: false,
-            updatedAt: _clock(),
-            platform: defaultTargetPlatform.name,
-          ).toMap(),
-        );
-      } else {
-        await Future.delayed(const Duration(milliseconds: 300));
-      }
-    } catch (_) {
-      if (!allowMockFallback) rethrow;
-      if (kDebugMode) debugPrint('Simulasi pendaftaran perangkat dipakai.');
+    final api = dio;
+    if (api != null) {
+      await api.post(
+        '/devices',
+        data: DeviceRegistrationModel(
+          token: token,
+          isSynced: false,
+          updatedAt: _clock(),
+          platform: defaultTargetPlatform.name,
+        ).toMap(),
+      );
+    } else {
+      await Future.delayed(const Duration(milliseconds: 300));
     }
     return DeviceRegistrationModel(
       token: token,

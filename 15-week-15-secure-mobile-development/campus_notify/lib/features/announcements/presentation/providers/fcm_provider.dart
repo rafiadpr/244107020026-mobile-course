@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format.dart';
 import '../../../../core/providers.dart';
+import '../../../../data/api_config.dart';
 import '../../../../messaging/providers.dart';
 import '../../data/datasources/push_service.dart';
 import '../../data/repositories/announcement_repository_impl.dart';
@@ -11,8 +12,9 @@ import '../../domain/repositories/announcement_repository.dart';
 import '../../domain/usecases/register_device.dart';
 
 final pushServiceProvider = Provider<PushService>((ref) {
+  final api = ref.watch(apiClientProvider);
   final service = PushService(
-    dio: ref.watch(apiClientProvider),
+    dio: api.options.baseUrl == demoApiBaseUrl ? null : api,
     clock: ref.watch(clockProvider),
   );
   ref.onDispose(service.dispose);

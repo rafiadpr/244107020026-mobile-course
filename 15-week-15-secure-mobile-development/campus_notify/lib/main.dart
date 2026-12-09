@@ -1,8 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/announcements/presentation/providers/fcm_provider.dart';
+import 'messaging/providers.dart';
 import 'routes.dart';
 
 void main() async {
@@ -13,7 +15,24 @@ void main() async {
     debugPrint('Firebase initialization note: $e');
   }
 
-  runApp(const ProviderScope(child: MyApp()));
+  final certificates = await Future.wait([
+    rootBundle.load('assets/certs/api_ca.pem'),
+    rootBundle.load('assets/certs/api_ca_backup.pem'),
+  ]);
+  runApp(
+    ProviderScope(
+      overrides: [
+        apiCertificatesProvider.overrideWithValue([
+          for (final certificate in certificates)
+            certificate.buffer.asUint8List(
+              certificate.offsetInBytes,
+              certificate.lengthInBytes,
+            ),
+        ]),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends ConsumerStatefulWidget {

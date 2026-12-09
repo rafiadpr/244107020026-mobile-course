@@ -1,7 +1,9 @@
+const demoApiBaseUrl = 'https://example-campus-api.test';
+
 String readApiBaseUrl() {
   const value = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://example-campus-api.test',
+    defaultValue: demoApiBaseUrl,
   );
   final uri = Uri.tryParse(value);
   if (uri == null ||
