@@ -43,3 +43,13 @@ Saya membatasi koneksi API ke alamat HTTPS yang dikonfigurasi dan memasang CA uj
 [Audit dependensi di CI](../.github/workflows/week15-secret-scan.yml)
 
 Saya membuat APK dan AAB rilis dengan obfuscation serta menyimpan simbolnya di folder terpisah. Saya memeriksa manifest APK dan menambahkan audit `pubspec.lock` dengan OSV-Scanner ke CI.
+
+# 6. Privasi, minimisasi data, dan kepatuhan
+
+[Perlindungan layar login](campus_notify/lib/features/auth/presentation/pages/login_page.dart)
+
+[Log debug](campus_notify/lib/core/debug_log.dart)
+
+[Tinjauan privasi](docs/security-review.md#tinjauan-privasi)
+
+Saya membatasi screenshot pada halaman login Android dan mencatat pesan tetap hanya pada mode debug. Aplikasi juga menghapus salinan token FCM yang disimpan oleh versi sebelumnya.

@@ -5,8 +5,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../../../core/debug_log.dart';
 import '../../../../core/format.dart';
 import '../models/device_registration_model.dart';
 
@@ -20,19 +20,16 @@ import '../models/device_registration_model.dart';
 /// DILARANG KERAS mengakses `BuildContext`, widget tree, atau state Riverpod UI di sini!
 /// Navigasi dilakukan saat banner diklik oleh pengguna.
 @pragma('vm:entry-point')
-Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage _) async {
   await Firebase.initializeApp();
-  debugPrint(
-    '[FCM Background Isolate] Pesan diterima ID: ${message.messageId}',
-  );
 }
 
 /// Fungsi pembantu registrasi background handler
 void registerBackgroundHandler() {
   try {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  } catch (e) {
-    debugPrint('[FCM Background Handler Registration Note]: $e');
+  } catch (_) {
+    logDebugEvent('Handler notifikasi latar belakang gagal didaftarkan.');
   }
 }
 
@@ -44,7 +41,6 @@ class PushService {
   final FirebaseMessaging? _customMessaging;
   final FlutterLocalNotificationsPlugin _local;
   final Dio? dio;
-  final FlutterSecureStorage _storage;
   final DateTime Function() _clock;
   StreamSubscription<RemoteMessage>? _foregroundSub;
   StreamSubscription<RemoteMessage>? _openedSub;
@@ -67,19 +63,16 @@ class PushService {
     FirebaseMessaging? messaging,
     FlutterLocalNotificationsPlugin? localNotifications,
     this.dio,
-    FlutterSecureStorage? storage,
     DateTime Function()? clock,
   }) : _customMessaging = messaging,
        _local = localNotifications ?? FlutterLocalNotificationsPlugin(),
-       _storage = storage ?? const FlutterSecureStorage(),
        _clock = clock ?? DateTime.now;
 
   // Helper untuk mendapatkan FirebaseMessaging secara aman (misal saat widget test)
   FirebaseMessaging? _messaging() {
     try {
       return _customMessaging ?? FirebaseMessaging.instance;
-    } catch (e) {
-      debugPrint('[PushService] FirebaseMessaging instance belum siap: $e');
+    } catch (_) {
       return null;
     }
   }
@@ -93,7 +86,7 @@ class PushService {
     final msg = _messaging();
     if (msg != null) {
       // [PERBEDAAN OS]: Android 13+ vs iOS
-      final settings = await msg.requestPermission(
+      await msg.requestPermission(
         alert: true,
         announcement: false,
         badge: true,
@@ -101,9 +94,6 @@ class PushService {
         criticalAlert: false,
         provisional: false,
         sound: true,
-      );
-      debugPrint(
-        '[PushService] Status izin notifikasi: ${settings.authorizationStatus}',
       );
     }
 
@@ -166,8 +156,6 @@ class PushService {
 
   /// Mengirimkan FCM Token ke Endpoint Backend POST /devices
   Future<DeviceRegistrationModel> syncTokenToBackend(String token) async {
-    // Storage errors are operational failures, not a successful mock POST.
-    await _storage.write(key: 'fcm_device_token', value: token);
     final api = dio;
     if (api != null) {
       await api.post(
@@ -267,14 +255,12 @@ class PushService {
     final msg = _messaging();
     if (msg == null) throw Exception('FCM unavailable');
     await msg.subscribeToTopic(topic);
-    debugPrint('[FCM Topic] Berhasil berlangganan ke topik: $topic');
   }
 
   Future<void> unsubscribeFromTopic(String topic) async {
     final msg = _messaging();
     if (msg == null) throw Exception('FCM unavailable');
     await msg.unsubscribeFromTopic(topic);
-    debugPrint('[FCM Topic] Berhasil berhenti dari topik: $topic');
   }
 
   // Method spesifik sesuai topik kampus
@@ -289,8 +275,6 @@ class PushService {
     final msg = _messaging();
     if (msg == null) return;
     await msg.deleteToken();
-    await _storage.delete(key: 'fcm_device_token');
-    debugPrint('[PushService] Token FCM dihapus dari cache perangkat.');
   }
 
   void dispose() {

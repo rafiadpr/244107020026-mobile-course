@@ -1,6 +1,12 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/debug_log.dart';
 import '../providers/auth_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -11,12 +17,34 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final _emailController = TextEditingController(text: 'student@campus.ac.id');
-  final _passwordController = TextEditingController(text: 'secret123');
+  static const _privacyChannel = MethodChannel('campus_notify/privacy');
+
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final _isAndroid = !kIsWeb && Platform.isAndroid;
+  bool _screenProtected = false;
+  bool _screenProtectionFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isAndroid) unawaited(_setScreenProtection(true));
+  }
+
+  Future<void> _setScreenProtection(bool enabled) async {
+    try {
+      await _privacyChannel.invokeMethod<void>('setSecure', enabled);
+      if (enabled && mounted) setState(() => _screenProtected = true);
+    } catch (_) {
+      logDebugEvent('Perlindungan layar gagal diubah.');
+      if (enabled && mounted) setState(() => _screenProtectionFailed = true);
+    }
+  }
 
   @override
   void dispose() {
+    if (_isAndroid) unawaited(_setScreenProtection(false));
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -32,6 +60,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isAndroid && !_screenProtected) {
+      return Scaffold(
+        body: Center(
+          child: _screenProtectionFailed
+              ? const Text('Perlindungan layar gagal. Buka ulang aplikasi.')
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+
     final authState = ref.watch(authStateProvider);
     final isLoading = authState.isLoading;
 
@@ -64,7 +102,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Silakan masuk dengan akun kampus Anda',
+                  'Gunakan email dan kata sandi contoh untuk simulasi.',
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.grey),
                 ),
                 const SizedBox(height: 24),
@@ -87,6 +126,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
                   decoration: const InputDecoration(
                     labelText: 'Kata Sandi',
                     prefixIcon: Icon(Icons.lock),

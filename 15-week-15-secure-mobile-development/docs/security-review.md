@@ -14,7 +14,7 @@ Pengelola Campus Notify memegang tanggung jawab atas pin. CA uji utama berlaku s
 
 ### Build rilis
 
-Dari folder `campus_notify`, jalankan:
+Jalankan perintah berikut dari folder `campus_notify`:
 
 ```powershell
 flutter pub get
@@ -22,14 +22,25 @@ flutter build apk --release --target-platform=android-x64 --obfuscate --split-de
 flutter build appbundle --release --obfuscate --split-debug-info=build/symbols/aab
 ```
 
-Build menghasilkan APK x86_64 (18,8 MB) dan AAB untuk tiga ABI (47,1 MB). Gradle membaca `storeFile`, `keyAlias`, `storePassword`, dan `keyPassword` dari `android/key.properties`. Untuk distribusi, nilai tersebut berasal dari pengelola kunci rilis. Build praktikum memakai kunci uji sementara.
+Build berhasil menghasilkan APK (18,8 MB) dan AAB (47,1 MB) menggunakan kunci uji sementara. Mode debug, backup, dan koneksi HTTP dinonaktifkan. Simbol Dart disimpan di `build/symbols/`.
 
-Manifest APK rilis menunjukkan mode debug, backup, dan koneksi HTTP dinonaktifkan. Aplikasi memakai izin jaringan, notifikasi, dan getar. Firebase menambahkan izin untuk menerima pesan dan menjaga perangkat aktif saat memprosesnya. `MainActivity` terbuka untuk peluncur Android, sedangkan *receiver* FCM dan AndroidX yang terbuka dilindungi oleh izin sistem.
-
-`libapp.so` di APK tidak memuat bagian DWARF. Simbol Dart disimpan di `build/symbols/`, dan aturan R8 bawaan menghasilkan peta di `build/app/outputs/mapping/release/mapping.txt`. Pada emulator Android 13, APK rilis berhasil menjalankan login simulasi, membuka Pengumuman #42, dan kembali ke halaman masuk setelah logout.
+Pengujian pada emulator Android 13 menunjukkan bahwa login, halaman pengumuman, dan logout berjalan dengan baik.
 
 ### Dependensi
 
-`flutter pub deps --style=compact` menampilkan paket dari Flutter SDK dan pub.dev. Lisensi paket langsung dari pub.dev yang diperiksa adalah MIT atau BSD-3-Clause. `flutter pub outdated` menunjukkan enam paket langsung punya versi lebih baru. Saya mempertahankan versi di `pubspec.lock` untuk build ini. Flutter memberi peringatan bahwa `firebase_core` masih memakai Kotlin Gradle Plugin lama.
+Pemeriksaan menggunakan `flutter pub outdated` menunjukkan enam paket memiliki versi terbaru, tetapi versi yang digunakan tetap mengikuti `pubspec.lock`.
 
-OSV-Scanner memeriksa 93 paket terkunci dan tidak menemukan kerentanan yang tercatat. Audit yang sama dijalankan lewat GitHub Actions saat berkas minggu 15 berubah.
+OSV-Scanner memeriksa 93 paket dan tidak menemukan kerentanan yang tercatat. Pemeriksaan juga dilakukan melalui GitHub Actions.
+
+## Tinjauan privasi
+
+Data aplikasi Campus Notify dikelompokkan sebagai berikut:
+
+| Klasifikasi | Data | Penggunaan dan penyimpanan |
+| --- | --- | --- |
+| Publik | Judul dan isi pengumuman | Ditampilkan pada halaman pengumuman. |
+| Internal | Status, platform, dan waktu registrasi | Digunakan untuk registrasi notifikasi. |
+| Konfidensial | Email dan kata sandi contoh | Digunakan untuk login simulasi. |
+| Terbatas | Token sesi dan token FCM | Token sesi disimpan secara aman dan token FCM dikelola Firebase. |
+
+Data sensitif tidak ditampilkan pada log dan token FCM tidak dapat disalin dari halaman status. `FLAG_SECURE` digunakan pada halaman login untuk mencegah pengambilan screenshot.

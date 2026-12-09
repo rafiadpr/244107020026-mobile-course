@@ -75,6 +75,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'uji@example.test',
+      );
+      await tester.enterText(find.byType(TextFormField).last, 'contoh-sandi');
       repository.pendingLogin = Completer<AuthSessionResult>();
       await tester.tap(find.text('Masuk'));
       await tester.pump();

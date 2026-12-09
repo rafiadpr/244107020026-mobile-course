@@ -2,7 +2,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'core/debug_log.dart';
 import 'features/announcements/presentation/providers/fcm_provider.dart';
 import 'messaging/providers.dart';
 import 'routes.dart';
@@ -10,9 +12,15 @@ import 'routes.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
+    // Hapus salinan token yang pernah disimpan di luar SDK Firebase.
+    await const FlutterSecureStorage().delete(key: 'fcm_device_token');
+  } catch (_) {
+    logDebugEvent('Salinan token lama gagal dihapus.');
+  }
+  try {
     await Firebase.initializeApp();
-  } catch (e) {
-    debugPrint('Firebase initialization note: $e');
+  } catch (_) {
+    logDebugEvent('Firebase belum siap.');
   }
 
   final certificates = await Future.wait([
@@ -57,11 +65,15 @@ class _MyAppState extends ConsumerState<MyApp> {
 
       // Handler Foreground & Background
       final listening = repository.listenNotifications(navigate);
-      if (listening.failure != null) debugPrint(listening.failure!.message);
+      if (listening.failure != null) {
+        logDebugEvent('Pemantauan notifikasi gagal dimulai.');
+      }
 
       // Handler Terminated (cold-start)
       repository.handleInitialNotification(navigate).then((result) {
-        if (result.failure != null) debugPrint(result.failure!.message);
+        if (result.failure != null) {
+          logDebugEvent('Notifikasi awal gagal dibuka.');
+        }
       });
     });
   }
