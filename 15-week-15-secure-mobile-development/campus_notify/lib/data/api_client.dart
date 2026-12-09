@@ -2,9 +2,10 @@ import 'package:dio/dio.dart';
 
 import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/data/datasources/token_store.dart';
+import 'api_config.dart';
 
 Dio buildApiClient(TokenStore store, AuthRepository auth) {
-  final dio = Dio(BaseOptions(baseUrl: 'https://example-campus-api.test'));
+  final dio = Dio(BaseOptions(baseUrl: readApiBaseUrl()));
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {

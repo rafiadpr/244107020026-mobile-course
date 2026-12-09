@@ -13,3 +13,13 @@ ada lima aset Campus Notify beserta ancaman, kontrol keamanan, dan risiko awalny
 [Hasil demo](docs/security-review.md)
 
 Saya menyimpan session token di `FlutterSecureStorage` dan menghapus kedua session token saat user keluar. Halaman debug FCM hanya menampilkan status token dan layanan FCM tidak menampilkan token ke log
+
+# 3. Manajemen secrets dan konfigurasi
+
+[Konfigurasi API](campus_notify/lib/data/api_config.dart)
+
+[Aturan Git](.gitignore)
+
+[Pemindaian secrets di CI](../.github/workflows/week15-secret-scan.yml)
+
+`--dart-define=API_BASE_URL=...` memasukkan link HTTPS dari backend saat build. Git mengabaikan konfigurasi lokal dan keystore, lalu Gitleaks mengecek riwayat perubahan minggu 15 di CI
