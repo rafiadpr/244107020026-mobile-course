@@ -40,6 +40,15 @@ class CountingAuthDataSource extends MockAuthDataSource {
   }
 }
 
+class UnavailableRefreshStore extends FakeTokenStore {
+  @override
+  Future<String?> readRefresh() async =>
+      throw StateError('Storage unavailable');
+
+  @override
+  Future<void> clear() async => throw StateError('Storage unavailable');
+}
+
 class RetryAdapter implements HttpClientAdapter {
   RetryAdapter({required this.failRetry});
 
@@ -87,6 +96,30 @@ void main() {
       expect(await storage.read(key: 'fcm_device_token'), 'dummy-fcm');
     },
   );
+
+  test('Respons 401 selesai ketika penyimpanan sesi gagal', () async {
+    final store = UnavailableRefreshStore();
+    final repository = AuthRepositoryImpl(
+      source: MockAuthDataSource(),
+      store: store,
+    );
+    final dio = buildApiClient(store, repository);
+    final adapter = RetryAdapter(failRetry: true);
+    dio.httpClientAdapter = adapter;
+    addTearDown(() => dio.close(force: true));
+
+    await expectLater(
+      dio.get<Object?>('/test').timeout(const Duration(seconds: 1)),
+      throwsA(
+        isA<DioException>().having(
+          (error) => error.message,
+          'pesan',
+          'Penyimpanan sesi tidak tersedia.',
+        ),
+      ),
+    );
+    expect(adapter.requestCount, 1);
+  });
 
   for (final failRetry in [false, true]) {
     test('Interceptor refresh satu kali, retry gagal: $failRetry', () async {

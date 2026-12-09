@@ -31,47 +31,52 @@ Dio buildApiClient(
           );
         }
         options.followRedirects = false;
-        final access = await store.readAccess();
+        final String? access;
+        try {
+          access = await store.readAccess();
+        } catch (_) {
+          return handler.reject(
+            DioException(
+              requestOptions: options,
+              message: 'Penyimpanan sesi tidak tersedia.',
+            ),
+          );
+        }
         if (access != null) {
           options.headers['Authorization'] = 'Bearer $access';
         }
         handler.next(options);
       },
       onError: (e, handler) async {
-        if (e.response?.statusCode == 401) {
-          // [ANTI-LOOP]: Jika request ini adalah hasil retry, jangan coba refresh lagi
-          if (e.requestOptions.extra['isRetry'] == true) {
-            await store.clear();
-            return handler.next(e);
-          }
-
+        if (e.response?.statusCode != 401 ||
+            e.requestOptions.extra['isRetry'] == true) {
+          return handler.next(e);
+        }
+        try {
           final refresh = await store.readRefresh();
-          if (refresh == null) {
-            await store.clear();
-            return handler.next(e);
-          }
-
-          try {
-            // Trigger refresh token tepat SATU KALI
+          if (refresh != null) {
             final result = await auth.refresh(refresh);
-            if (result.failure != null || result.access == null) {
-              await store.clear();
-              return handler.next(e);
+            final renewed = result.access;
+            if (result.failure == null && renewed != null) {
+              await store.save(access: renewed, refresh: refresh);
+              e.requestOptions.extra['isRetry'] = true;
+              final retry = await dio.fetch(e.requestOptions);
+              return handler.resolve(retry);
             }
-            final renewed = result.access!;
-            await store.save(access: renewed, refresh: refresh);
-
-            // Tandai request dengan flag isRetry sebelum mengirim ulang
-            e.requestOptions.extra['isRetry'] = true;
-            final retry = await dio.fetch(
-              e.requestOptions..headers['Authorization'] = 'Bearer $renewed',
-            );
-            return handler.resolve(retry);
-          } catch (_) {
-            // Jika refresh token gagal/kedaluwarsa -> bersihkan sesi & paksa login ulang
-            await store.clear();
-            return handler.next(e);
           }
+        } catch (_) {
+          // Kegagalan memperbarui sesi diteruskan sebagai respons 401 awal.
+        }
+
+        try {
+          await store.clear();
+        } catch (_) {
+          return handler.next(
+            DioException(
+              requestOptions: e.requestOptions,
+              message: 'Penyimpanan sesi tidak tersedia.',
+            ),
+          );
         }
         handler.next(e);
       },
