@@ -44,3 +44,15 @@ Data aplikasi Campus Notify dikelompokkan sebagai berikut:
 | Terbatas | Token sesi dan token FCM | Token sesi disimpan secara aman dan token FCM dikelola Firebase. |
 
 Data sensitif tidak ditampilkan pada log dan token FCM tidak dapat disalin dari halaman status. `FLAG_SECURE` digunakan pada halaman login untuk mencegah pengambilan screenshot.
+
+## Temuan praktikum
+
+Pemeriksaan dilakukan dengan membandingkan kode Campus Notify pertemuan 7 dan hasil perbaikan pertemuan 15.
+
+| ID | Temuan | Dampak | Kemungkinan | Tingkat | Mitigasi dan status |
+| --- | --- | --- | --- | --- | --- |
+| SEC-001 | Token FCM dapat disalin ke clipboard. | Token dapat tersebar ke aplikasi lain. | Tinggi | Tinggi | Fitur salin token dihapus. **Diperbaiki.** |
+| SEC-002 | Isi notifikasi tercatat pada log. | Data notifikasi dapat terbaca pihak lain. | Tinggi | Tinggi | Pencatatan data sensitif dihapus dan log dibatasi pada mode debug. **Diperbaiki.** |
+| SEC-003 | Belum ada penolakan HTTP secara eksplisit dan certificate pinning. | Komunikasi API berisiko tidak aman. | Rendah | Sedang | Mewajibkan HTTPS, memblokir HTTP, dan menerapkan certificate pinning. **Diperbaiki pada aplikasi.** |
+
+Seluruh perbaikan telah diperiksa dan diuji pada pertemuan 15. Keamanan backend belum diuji karena aplikasi masih menggunakan autentikasi simulasi. Risiko yang tersisa dicatat pada [risk register](risk-register.md).

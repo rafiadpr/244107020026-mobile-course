@@ -53,3 +53,50 @@ Saya membuat APK dan AAB rilis dengan obfuscation serta menyimpan simbolnya di f
 [Tinjauan privasi](docs/security-review.md#tinjauan-privasi)
 
 Saya membatasi screenshot pada halaman login Android dan mencatat pesan tetap hanya pada mode debug. Aplikasi juga menghapus salinan token FCM yang disimpan oleh versi sebelumnya.
+
+# Praktikum: security review dan hardening
+
+## Langkah pengerjaan
+
+1. Saya menggunakan [threat model](docs/threat-model.md) untuk memeriksa keamanan aplikasi Campus Notify.
+2. Saya membandingkan kode pertemuan 7 dengan pertemuan 15, terutama pada clipboard, log, dan keamanan jaringan.
+3. Hasil pemeriksaan dan perbaikan dicatat pada [security review](docs/security-review.md#temuan-praktikum) dan [risk register](docs/risk-register.md).
+
+## Potongan kode
+
+1. [Halaman status FCM](campus_notify/lib/features/announcements/presentation/pages/debug_token_page.dart) hanya menampilkan status tanpa memperlihatkan nilai token.
+
+```dart
+Text(
+  fcmState.hasToken ? 'Token tersedia' : 'Token belum tersedia',
+),
+```
+
+2. [Debug log](campus_notify/lib/core/debug_log.dart) hanya berjalan pada mode debug tanpa mencatat data sensitif.
+
+```dart
+void logDebugEvent(String event) {
+  if (kDebugMode) {
+    developer.log(event, name: 'campus_notify');
+  }
+}
+```
+
+3. [AndroidManifest.xml](campus_notify/android/app/src/main/AndroidManifest.xml) digunakan untuk menonaktifkan backup dan memblokir koneksi HTTP.
+
+```xml
+android:allowBackup="false"
+android:usesCleartextTraffic="false"
+android:networkSecurityConfig="@xml/network_security_config"
+```
+
+## Hasil praktikum
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Clipboard dan log | Token tidak dapat disalin dan data sensitif tidak tercatat pada log. |
+| Jaringan | HTTP diblokir dan sertifikat yang tidak sesuai ditolak. |
+| APK rilis | Login, membuka pengumuman, dan logout berhasil. |
+| Layar login | `FLAG_SECURE` aktif untuk mencegah screenshot pada halaman login. |
+
+Bukti pengujian disimpan pada bagian sebelumnya
